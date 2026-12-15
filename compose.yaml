@@ -29,6 +29,8 @@ services:
       PGPASSWORD: ${FARMACIA_DB_PASSWORD:-farmacia_demo_local}
       FARMACIA_BRANCH: ${FARMACIA_BRANCH:-central}
       FARMACIA_UPLOAD_DIR: /var/lib/farmacia/uploads
+      FARMACIA_ADMIN_USER: ${FARMACIA_ADMIN_USER:-admin}
+      FARMACIA_ADMIN_PASSWORD: ${FARMACIA_ADMIN_PASSWORD:-admin123}
     volumes:
       - archivos:/var/lib/farmacia/uploads
     depends_on:

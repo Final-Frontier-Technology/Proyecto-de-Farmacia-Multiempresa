@@ -16,10 +16,13 @@
     if (admin) return { state, branch };
     return {
       branch, content: state.content,
-      products: state.products.map(product => ({
-        ...product, price: core.price(product), old: product.offer ? product.price : 0,
-        stock: core.stock(state, product.id, true)
-      }))
+      products: state.products.map(product => {
+        const active = core.offerActive(product);
+        return {
+          ...product, price: core.price(product), old: active ? product.price : 0,
+          stock: core.stock(state, product.id, true)
+        };
+      })
     };
   }
 
@@ -29,9 +32,21 @@
     return data;
   }
 
-  async function open(admin = false) {
-    const url = admin ? '/api/state' : '/api/catalog';
-    const response = await fetch(url, { cache: 'no-store' });
+  async function open(admin = false, branchId = '') {
+    let activeBranch = branchId;
+    const catalogUrl = () => activeBranch ? '/api/catalog?branch=' + encodeURIComponent(activeBranch) : '/api/catalog';
+    const url = () => admin ? '/api/state' : catalogUrl();
+    const response = await fetch(url(), { cache: 'no-store' });
+    if (admin && response.status === 401) {
+      return {
+        authRequired: true,
+        legacy: false,
+        login: async (username, password) => read(await fetch('/api/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        }))
+      };
+    }
     const legacy = response.status === 404 && !(response.headers.get('content-type') || '').includes('application/json');
     const catalog = legacy ? await read(await fetch('/catalogo.json')) : null;
     let current = legacy ? localView(admin, core.load(catalog)) : await read(response);
@@ -43,14 +58,22 @@
         switch (operation) {
           case 'purchase': next = core.purchase(state, input); break;
           case 'adjust': next = core.adjust(state, input); break;
+          case 'create-product':
+            next = core.create(state, input);
+            if (input.image) next.products[next.products.length - 1].image = input.image;
+            break;
           case 'edit':
             next = core.edit(state, input);
             if (input.image) core.product(next, input.id).image = input.image;
             break;
-          case 'supplier':
-            if (!input.name || state.suppliers.includes(input.name)) throw Error('Nombre inválido o duplicado');
-            next = { ...state, suppliers: [...state.suppliers, input.name] };
+          case 'customer': next = core.customer(state, input); break;
+          case 'import-state': next = core.restore(state, input); break;
+          case 'supplier': {
+            const name = typeof input.name === 'string' ? input.name.trim() : '';
+            if (!name || name.length > 120 || state.suppliers.some(s => s.toLowerCase() === name.toLowerCase())) throw Error('Nombre inválido o duplicado');
+            next = { ...state, suppliers: [...state.suppliers, name] };
             break;
+          }
           case 'validate-rx': next = core.validateRx(state, input.id); break;
           case 'commerce': next = { ...state, content: { ...state.content, commerce: input } }; break;
           case 'sale': next = core.sale(state, input.items, input); break;
@@ -60,8 +83,9 @@
               if (product.consult || core.price(product) !== line.price) throw Error('El precio o las existencias cambiaron. Revisa tu carrito.');
               return sum + line.price * line.qty;
             }, 0);
+            const couponValid = typeof input.coupon === 'string' && ['FARMACIA10', 'AURORA10'].includes(input.coupon.trim().toUpperCase());
             next = core.sale(state, input.items, {
-              channel: 'web', discount: input.coupon ? Math.round(subtotal * .1) : 0,
+              channel: 'web', discount: couponValid ? Math.round(subtotal * .1) : 0,
               shipping: input.mode !== 'pickup' && subtotal > 0 && subtotal < 20000 ? 1200 : 0
             });
             break;
@@ -73,9 +97,9 @@
       }
       const next = await read(await fetch(operation === 'checkout' ? '/api/checkout' : '/api/actions', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ operation, input, id: id() })
+        body: JSON.stringify({ operation, input, id: id(), ...(operation === 'checkout' && activeBranch ? { branch: activeBranch } : {}) })
       }));
-      if (next.revision >= current.revision) current = next;
+      if (['switch-branch', 'create-branch', 'import-state'].includes(operation) || next.revision >= current.revision) current = next;
       return next;
     };
 
@@ -87,11 +111,29 @@
       if (refreshing) return false;
       refreshing = true;
       try {
-        const next = await read(await fetch(url, { cache: 'no-store' }));
-        if (next.revision <= current.revision) return false;
+        const res = await fetch(url(), { cache: 'no-store' });
+        if (res.status === 401) { location.reload(); return false; }
+        const next = await read(res);
+        if (next.branch?.id === current.branch?.id && next.revision <= current.revision) return false;
         current = next;
         return true;
       } finally { refreshing = false; }
+    };
+
+    const network = async () => {
+      if (legacy) return { localOnly: true, branches: [{ id: 'central', name: 'Sucursal Central', city: 'Yacuiba' }], items: null };
+      return read(await fetch('/api/network', { cache: 'no-store' }));
+    };
+
+    const setBranch = async (nextBranch) => {
+      activeBranch = nextBranch;
+      if (legacy) return current;
+      current = await read(await fetch(catalogUrl(), { cache: 'no-store' }));
+      return current;
+    };
+
+    const logout = async () => {
+      if (!legacy) await fetch('/api/auth/logout', { method: 'POST' });
     };
 
     function subscribe(callback) {
@@ -103,7 +145,7 @@
       }
     }
 
-    return { get current() { return current; }, legacy, update, refresh, subscribe };
+    return { get current() { return current; }, legacy, update, refresh, network, setBranch, logout, subscribe };
   }
 
   window.FarmaciaData = { open, id };

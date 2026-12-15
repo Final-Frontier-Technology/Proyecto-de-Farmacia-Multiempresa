@@ -4,6 +4,7 @@
   const commerce = window.FarmaciaCommerce;
   const types = ['image/jpeg', 'image/png', 'image/webp'];
   let draft;
+  let dirty = false;
   let selected = 'hero';
   let pending = 0;
   const fileNames = new Map();
@@ -12,7 +13,7 @@
   const labels = { hero: 'Portada principal', season: 'Temporada', category: 'Categoría', offers: 'Ofertas' };
 
   function open(content) {
-    draft ??= structuredClone(commerce.settings(content));
+    if (!draft || !dirty) draft = structuredClone(commerce.settings(content));
     if (!draft.banners.some(banner => banner.id === selected)) selected = 'hero';
   }
 
@@ -141,11 +142,11 @@
     }
     const banner = draft.banners.find(item => item.id === selected);
     switch (input.name) {
-      case 'name': case 'color': draft[input.name] = input.value; break;
-      case 'phone': case 'whatsapp': case 'hours': draft.contact[input.name] = input.value; break;
-      case 'title': case 'subtitle': case 'note': case 'button': case 'destination': banner[input.name] = input.value; break;
-      case 'active': banner.active = input.checked; break;
-      case 'order': banner.order = input.value === '' ? NaN : Number(input.value); break;
+      case 'name': case 'color': draft[input.name] = input.value; dirty = true; break;
+      case 'phone': case 'whatsapp': case 'hours': draft.contact[input.name] = input.value; dirty = true; break;
+      case 'title': case 'subtitle': case 'note': case 'button': case 'destination': banner[input.name] = input.value; dirty = true; break;
+      case 'active': banner.active = input.checked; dirty = true; break;
+      case 'order': banner.order = input.value === '' ? NaN : Number(input.value); dirty = true; break;
     }
     preview();
     return false;
@@ -156,13 +157,15 @@
     if (action === 'editor-add' && draft.banners.length < 8) {
       selected = window.FarmaciaData.id();
       draft.banners.push({ id: selected, title: '', subtitle: '', button: 'Ver catálogo', destination: 'all', image: '', order: draft.banners.length * 10, active: true });
+      dirty = true;
     }
     if (action === 'editor-remove' && selected !== 'hero') {
       draft.banners = draft.banners.filter(item => item.id !== selected);
       selected = 'hero';
+      dirty = true;
     }
-    if (action === 'editor-reset-image') banner.image = '';
-    if (action === 'editor-reset-logo') draft.logo = '';
+    if (action === 'editor-reset-image') { banner.image = ''; dirty = true; }
+    if (action === 'editor-reset-logo') { draft.logo = ''; dirty = true; }
     if (action === 'editor-device') viewport = id === 'mobile' ? 'mobile' : 'desktop';
   }
 
@@ -184,6 +187,7 @@
       fileNames.set(isLogo ? 'logo' : banner.id, file.name);
       if (isLogo) draft.logo = image;
       else banner.image = image;
+      dirty = true;
     } finally {
       pending--;
     }
@@ -221,5 +225,5 @@
     return { ...draft, name: draft.name.trim(), contact, banners };
   }
 
-  window.FarmaciaEditor = { render, preview, change, command, upload, prepareImage, value, reset: () => { draft = null; fileNames.clear(); } };
+  window.FarmaciaEditor = { render, preview, change, command, upload, prepareImage, value, reset: () => { draft = null; dirty = false; fileNames.clear(); } };
 })();

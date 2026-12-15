@@ -5,7 +5,7 @@
   "description": "Prototipo de farmacia digital boliviana",
   "scripts": {
     "start": "node frontend/dev-server.cjs",
-    "test": "node scripts/check.cjs && node backend/test/core-test.cjs"
+    "test": "node scripts/check.cjs && node backend/test/core-test.cjs && node backend/test/api-test.cjs"
   },
   "engines": {
     "node": ">=18"
