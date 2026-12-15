@@ -1,0 +1,13 @@
+{
+  "name": "farmacia-aurora",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Prototipo de farmacia digital boliviana",
+  "scripts": {
+    "start": "node frontend/dev-server.cjs",
+    "test": "node scripts/check.cjs && node backend/test/core-test.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

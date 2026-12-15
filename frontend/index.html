@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es-BO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F7F5EE">
+  <meta name="description" content="Encuentra productos de salud, cuidado personal y bienestar en el catálogo de Farmacia.">
+  <title>Farmacia | Salud y cuidado personal</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="js/core.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/commerce.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body id="inicio">
+  <header class="site-head">
+    <div class="service-bar">
+      <div class="wrap service-inner">
+        <span>Entrega y retiro en sucursal</span>
+        <button data-action="support">Atención al cliente</button>
+      </div>
+    </div>
+    <div class="wrap mainhead">
+      <a class="logo" href="#inicio" data-action="home">
+        <img src="assets/favicon.svg" alt="" data-brand-logo width="38" height="38">
+        <b data-brand-name>Farmacia</b>
+      </a>
+      <form class="search" id="search-form" role="search">
+        <span class="icon" data-icon="search"></span>
+        <input id="search" type="search" placeholder="Busca un producto o marca" aria-label="Buscar productos, marcas o categorías">
+        <button type="submit" aria-label="Buscar">Buscar</button>
+      </form>
+      <button class="location" data-action="location">
+        <span class="icon" data-icon="pin"></span>
+        <span><small>Tu sucursal</small><b id="city-label">Yacuiba, Bolivia</b></span>
+      </button>
+      <div class="head-actions">
+        <button data-action="favorites" aria-label="Favoritos"><span class="icon" data-icon="heart"></span><small>Favoritos</small><i id="favorite-count" class="counter" hidden>0</i></button>
+        <button data-action="account" aria-label="Mi cuenta"><span class="icon" data-icon="user"></span><small>Cuenta</small></button>
+      </div>
+    </div>
+    <nav class="wrap nav" aria-label="Navegación principal">
+      <button class="nav-all" data-action="all"><span class="icon" data-icon="grid"></span> Catálogo</button>
+      <button data-cat="medicamentos">Medicamentos</button>
+      <button data-cat="dermo">Dermocosmética</button>
+      <button data-cat="higiene">Cuidado personal</button>
+      <button data-cat="bebe">Mamá y bebé</button>
+      <button data-cat="vitaminas">Vitaminas</button>
+      <button data-cat="equipos">Equipos médicos</button>
+      <button class="sale-link" data-action="offers">Ofertas</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="hero" aria-label="Portada">
+        <div class="hero-copy">
+          <h1>El cuidado, más cerca.</h1>
+          <p>Salud, cuidado personal y bienestar para cada día, desde tu farmacia.</p>
+          <button class="primary" data-action="all">Explorar catálogo</button>
+          <small class="hero-note" hidden></small>
+        </div>
+        <img src="assets/hero.svg" alt="" width="1440" height="960" fetchpriority="high">
+      </section>
+
+      <section class="categories" aria-labelledby="categories-title">
+        <div class="section-heading">
+          <h2 id="categories-title">Compra por categoría</h2>
+          <button class="textbtn" data-action="all">Ver catálogo completo</button>
+        </div>
+        <div id="category-grid" class="category-grid"></div>
+      </section>
+
+      <section id="catalog" class="catalog" aria-labelledby="catalog-title">
+        <div class="section-heading">
+          <div><h2 id="catalog-title">Productos destacados</h2><p id="catalog-count" aria-live="polite"></p></div>
+          <button class="textbtn" data-action="offers">Ver ofertas</button>
+        </div>
+        <div class="catalog-layout">
+          <aside class="filters" id="filters" aria-label="Filtros del catálogo">
+            <div class="filter-title"><b>Filtros</b><button class="textbtn" data-action="reset">Limpiar</button></div>
+            <fieldset><legend>Categorías</legend><div id="category-filters"></div></fieldset>
+            <fieldset><legend>Precio máximo</legend><div class="range-label"><span>Bs 0</span><b id="range-value">Bs 350</b></div><input type="range" id="price-range" min="0" max="350" step="5" value="350" aria-label="Precio máximo"></fieldset>
+            <fieldset><legend>Disponibilidad</legend><label><input id="in-stock" type="checkbox"> Solo disponibles</label><label><input id="on-sale" type="checkbox"> Solo ofertas</label></fieldset>
+          </aside>
+          <div class="products-area">
+            <div class="toolbar">
+              <button class="filter-toggle secondary" data-action="filters" aria-controls="filters" aria-expanded="false">Filtros</button>
+              <span id="active-label">Todos los productos</span>
+              <label>Ordenar por <select id="sort"><option value="featured">Destacados</option><option value="low">Menor precio</option><option value="high">Mayor precio</option><option value="name">Nombre A–Z</option><option value="discount">Mayor descuento</option></select></label>
+            </div>
+            <div id="product-grid" class="product-grid"></div>
+            <div class="load-area"><button id="load-more" class="secondary" data-action="more">Ver más productos</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="campaign-section" aria-labelledby="campaign-title">
+        <div class="section-heading"><h2 id="campaign-title">Selecciones de temporada</h2></div>
+        <div id="campaigns" class="campaigns"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <a class="logo" href="#inicio" data-action="home"><img src="assets/logo-light.svg" alt="" data-brand-logo data-brand-dark width="38" height="38"><b data-brand-name>Farmacia</b></a>
+        <p>Salud y cuidado personal</p>
+      </div>
+      <div><h3>Compra</h3><button data-action="all">Catálogo</button><button data-action="offers">Ofertas</button><button data-action="favorites">Favoritos</button></div>
+      <div><h3>Atención</h3><button data-action="help">Preguntas frecuentes</button><button data-action="location">Cobertura y sucursales</button><button data-action="account">Mis pedidos de prueba</button></div>
+      <div><h3>Información</h3><p>Precios de demostración e imágenes ilustrativas.</p><button data-action="about">Acerca del catálogo y referencias</button><a href="admin.html">Gestión farmacéutica</a></div>
+    </div>
+    <div class="wrap footer-bottom"><span>Final Frontier Technology (FFT)</span><span>Bolivia · Catálogo de demostración</span></div>
+  </footer>
+
+  <aside class="utility-dock" aria-label="Accesos de la tienda">
+    <nav class="dock-navigation" aria-label="Navegación móvil">
+      <button data-action="home"><span class="icon" data-icon="home"></span>Inicio</button>
+      <button data-action="all"><span class="icon" data-icon="grid"></span>Catálogo</button>
+      <button data-action="favorites"><span class="icon" data-icon="heart"></span>Favoritos</button>
+      <button data-action="account"><span class="icon" data-icon="user"></span>Cuenta</button>
+    </nav>
+    <div class="dock-tools">
+      <button class="dock-help" data-action="support" aria-label="Atención al cliente" title="Atención al cliente"><span class="icon" data-icon="chat"></span><span>Ayuda</span></button>
+      <button class="dock-cart" data-action="cart" aria-label="Carrito, 0 unidades" title="Carrito"><span class="icon" data-icon="bag"></span><span>Carrito</span><b id="cart-count">0</b></button>
+    </div>
+  </aside>
+  <dialog id="panel" aria-labelledby="panel-title"><div class="panel-head"><h2 id="panel-title"></h2><button class="close" data-action="close" aria-label="Cerrar">×</button></div><div id="panel-body" class="panel-body"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript>Activa JavaScript para utilizar el catálogo interactivo.</noscript>
+</body>
+</html>

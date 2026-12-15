@@ -1,0 +1,59 @@
+/* Hallmark · dirección editorial propia de Farmacia Multiempresa */
+@import url("assets/fonts/instrument.css");
+
+:root {
+  --paper: #F7F5EE;
+  --surface: #FFFDF8;
+  --white: #FFFFFF;
+  --ink: #28352F;
+  --forest: #244D3E;
+  --deep: #17392E;
+  --sage: #DCE5DA;
+  --beige: #E8D8C5;
+  --rose: #F2E7E3;
+  --muted: #545F55;
+  --line: #D9D8CB;
+  --control-line: #808477;
+  --warning: #8A5A00;
+  --warning-bg: #F9EDCF;
+  --danger: #A3362A;
+  --danger-bg: #F8E5DF;
+  --focus: #925D15;
+  --brand-action: var(--forest);
+  --brand-contrast: var(--white);
+  --sans: "Instrument Sans", "Segoe UI", sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --radius: 6px;
+  --radius-lg: 12px;
+  --shadow: 0 20px 56px #172C271A;
+  --overlay: #172C2766;
+  --control: 44px;
+  --fast: 180ms;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--paper); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .58; }
+svg, img { vertical-align: middle; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+::selection { color: var(--deep); background: var(--sage); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

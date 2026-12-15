@@ -1,0 +1,65 @@
+name: fft-farmacia
+services:
+  frontend:
+    build:
+      context: ./frontend
+      additional_contexts:
+        reglas: ./backend
+    ports:
+      - "${FARMACIA_BIND:-127.0.0.1}:${FARMACIA_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+    networks: [farmacia, acceso]
+    restart: unless-stopped
+  api:
+    build:
+      context: ./backend
+      additional_contexts:
+        datos_iniciales: ./database
+    environment:
+      PGHOST: db
+      PGDATABASE: farmacia
+      PGUSER: farmacia
+      PGPASSWORD: ${FARMACIA_DB_PASSWORD:-farmacia_demo_local}
+      FARMACIA_BRANCH: ${FARMACIA_BRANCH:-central}
+      FARMACIA_UPLOAD_DIR: /var/lib/farmacia/uploads
+    volumes:
+      - archivos:/var/lib/farmacia/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    networks: [farmacia]
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: farmacia
+      POSTGRES_USER: farmacia
+      POSTGRES_PASSWORD: ${FARMACIA_DB_PASSWORD:-farmacia_demo_local}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U farmacia -d farmacia"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    networks: [farmacia]
+    restart: unless-stopped
+networks:
+  farmacia:
+    internal: true
+  acceso:
+volumes:
+  datos:
+  archivos:
