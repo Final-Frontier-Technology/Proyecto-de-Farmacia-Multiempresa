@@ -8,16 +8,32 @@ if (data.authRequired) {
   $('.account-link').hidden=true;
   $('.workspace').innerHTML='<b>Acceso restringido</b><small>Inicia sesión</small>';
   $('#content').innerHTML=`<section class="card login-card" aria-labelledby="login-title">
-    <h1 id="login-title">Acceso a Gestión farmacéutica</h1>
-    <p class="sub">Inicia sesión con tu usuario de sucursal o empresa.</p>
+    <div class="login-brand"><img src="assets/favicon.svg" alt="" width="38" height="38"><div><b>Farmacia</b><small>Gestión farmacéutica multiempresa</small></div></div>
+    <h1 id="login-title" style="font-size:22px;margin-bottom:var(--space-1)">Iniciar sesión</h1>
+    <p class="sub">Accede con tu usuario de sucursal o empresa.</p>
     <form id="login-form">
       <label class="field">Usuario<input name="username" type="text" autocomplete="username" required maxlength="40"></label>
-      <label class="field">Contraseña<input name="password" type="password" autocomplete="current-password" required maxlength="100"></label>
+      <label class="field" style="margin-top:var(--space-2)">Contraseña<input name="password" type="password" autocomplete="current-password" required maxlength="100"></label>
       <p id="login-error" class="sub" role="status" hidden></p>
-      <div class="actions"><button class="btn primary">Iniciar sesión</button></div>
+      <div class="actions"><button class="btn primary" style="width:100%">Iniciar sesión</button></div>
     </form>
-    <p class="sub" style="margin-top:var(--space-3)">Usuarios de demostración: <b>admin</b> / admin123 · <b>encargado</b> / encargado123 · <b>cajero</b> / cajero123</p>
+    <div style="margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--line)">
+      <span class="sub">Acceso rápido de demostración:</span>
+      <div class="demo-pills">
+        <button type="button" class="btn" data-demo-login="admin:admin123">Admin empresa</button>
+        <button type="button" class="btn" data-demo-login="encargado:encargado123">Encargado</button>
+        <button type="button" class="btn" data-demo-login="cajero:cajero123">Cajero</button>
+      </div>
+    </div>
   </section>`;
+  $('#content').addEventListener('click', e => {
+    const quick = e.target.closest('[data-demo-login]');
+    if (!quick) return;
+    const [u, pw] = quick.dataset.demoLogin.split(':');
+    $('#login-form input[name=username]').value = u;
+    $('#login-form input[name=password]').value = pw;
+    $('#login-form').requestSubmit();
+  });
   $('#login-form').addEventListener('submit', async e => {
     e.preventDefault();
     const btn=e.submitter;
@@ -161,8 +177,17 @@ function dashboard() {
     </svg>
     <div class="chart-days">${series.map(day=>`<span>${label(day.date)}</span>`).join('')}</div>
   </div>`;
+  const totalSalesCount = sum(series, day => day.sales.length);
+  const avgTicket = totalSalesCount ? Math.round(weekly / totalSalesCount) : 0;
+  const kpiStrip = `<div class="kpi-strip" aria-label="Indicadores principales">
+    <div class="kpi-card"><span class="kpi-label">Ventas de hoy</span><strong class="kpi-value">${money(last.amount)}</strong><span class="kpi-sub">${last.sales.length} operaciones</span></div>
+    <div class="kpi-card"><span class="kpi-label">Ticket promedio (7d)</span><strong class="kpi-value">${money(avgTicket)}</strong><span class="kpi-sub">${totalSalesCount} ventas en la semana</span></div>
+    <div class="kpi-card"><span class="kpi-label">Bajo stock / agotados</span><strong class="kpi-value warn">${low().length}</strong><span class="kpi-sub">${out} agotados · ${lowCount} bajo mínimo</span></div>
+    <div class="kpi-card"><span class="kpi-label">Lotes por vencer ≤ 30d</span><strong class="kpi-value bad">${expiring().length}</strong><span class="kpi-sub">Control FEFO activo</span></div>
+  </div>`;
   return head('Centro de operaciones',esc(data.current.branch.name)+' · '+label(series[0].date)+' al '+label(last.date),
       `<div class="tools">${canSee('purchases')?button('Registrar compra','purchase'):''}${button('Abrir caja','nav','primary','sales')}</div>`)
+    + kpiStrip
     + `<div class="operations-overview">
       <section class="sales-surface" aria-labelledby="surface-title">
         <div class="sales-heading"><div><h2 id="surface-title">Ventas de los últimos 7 días</h2><strong>${money(weekly)}</strong></div>
@@ -283,7 +308,7 @@ function sales() {
       <section class="card pos-ticket" aria-labelledby="ticket-title">
         <header class="ticket-head"><h2 id="ticket-title">Ticket actual</h2><span>${units} ${units===1?'unidad':'unidades'}</span></header>
         <div class="ticket-lines">${saleLines()}</div>
-        ${form('sale-form', `<div class="field">${select('Cliente','customer',(db.customers||['Consumidor final','Cliente genérico']).map(name=>[name,name]),saleCustomer)}${button('+ Nuevo cliente','customer')}</div>`
+        ${form('sale-form', `<div class="customer-row">${select('Cliente','customer',(db.customers||['Consumidor final','Cliente genérico']).map(name=>[name,name]),saleCustomer)}${button('+ Nuevo','customer')}</div>`
           + select('Receta de prueba','rx',[['','Sin receta'],...recipes],saleRx)
           + `<div class="ticket-total"><span>Total a cobrar</span><strong>${money(total)}</strong></div>`,'Registrar cobro demo')}
         <p class="sub">Cobro simulado. Los productos de consulta requieren una receta demo compatible.</p>

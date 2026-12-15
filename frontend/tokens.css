@@ -13,6 +13,7 @@
   --rose: #F2E7E3;
   --muted: #545F55;
   --line: #D9D8CB;
+  --line-soft: #E6E4D9;
   --control-line: #808477;
   --warning: #8A5A00;
   --warning-bg: #F9EDCF;
@@ -25,6 +26,8 @@
   --serif: "Instrument Serif", Georgia, serif;
   --radius: 6px;
   --radius-lg: 12px;
+  --shadow-sm: 0 4px 14px #172C270D;
+  --shadow-md: 0 12px 30px #172C2716;
   --shadow: 0 20px 56px #172C271A;
   --overlay: #172C2766;
   --control: 44px;
